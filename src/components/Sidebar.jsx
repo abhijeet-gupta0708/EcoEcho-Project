@@ -1,57 +1,72 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
+import Icon from "./Icon";
+import Avatar from "./Avatar";
+import { useAuth } from "../context/authStore";
 import { NAV } from "../constants/navigation";
 
-export default function Sidebar({ page, setPage }) {
+export default function Sidebar() {
+  const { user, signOut } = useAuth();
+
   return (
-    <div className="sidebar">
-      <div
-        style={{
-          padding: "20px 6px 16px",
-          borderBottom: "1px solid #f1f5f9",
-          marginBottom: "10px",
-        }}
-      >
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          <div
-            style={{
-              width: "34px",
-              height: "34px",
-              borderRadius: "10px",
-              background: "#2563eb",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-            }}
+    <aside className="sidebar">
+      <NavLink to="/" className="sidebar-brand" aria-label="EcoEcho home">
+        <span className="brand-mark">
+          <Icon name="leaf" size={22} />
+        </span>
+        <span className="brand-text">
+          <strong>EcoEcho AI</strong>
+          <small>NGO Command Center</small>
+        </span>
+      </NavLink>
+
+      <p className="sidebar-label">Workspace</p>
+
+      <nav className="sidebar-nav" aria-label="Main navigation">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.id}
+            to={item.path}
+            end={item.path === "/"}
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "active" : ""}`.trim()
+            }
           >
-            🌿
-          </div>
+            <span className="nav-icon">
+              <Icon name={item.icon} size={19} />
+            </span>
+            <span className="nav-copy">
+              <strong>{item.label}</strong>
+              <small>{item.hint}</small>
+            </span>
+          </NavLink>
+        ))}
+      </nav>
 
-          <div>
-            <p style={{ fontWeight: 700 }}>EcoEcho AI</p>
-            <p style={{ fontSize: "12px", color: "#94a3b8" }}>
-              NGO Command Center
-            </p>
-          </div>
+      <div className="sidebar-status">
+        <span className="status-dot" />
+        <div>
+          <strong>All systems live</strong>
+          <small>Running fully in your browser</small>
         </div>
       </div>
 
-      {NAV.map((item) => (
+      <div className="sidebar-footer">
+        <Avatar name={user?.name} />
+        <div className="sidebar-user">
+          <strong>{user?.name || "Guest"}</strong>
+          <small>{user?.role || "Demo workspace"}</small>
+        </div>
         <button
-          key={item.id}
-          className={`nav-btn ${page === item.id ? "active" : ""}`}
-          onClick={() => setPage(item.id)}
+          type="button"
+          className="icon-btn icon-btn-dark"
+          onClick={signOut}
+          title="Sign out"
+          aria-label="Sign out"
         >
-          <span>{item.icon}</span>
-          {item.label}
+          <Icon name="logout" size={18} />
         </button>
-      ))}
-
-      <div style={{ marginTop: "auto", padding: "12px" }}>
-        <div style={{ fontSize: "12px", color: "#94a3b8" }}>
-          Logged in as Admin
-        </div>
       </div>
-    </div>
+    </aside>
   );
 }

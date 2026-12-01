@@ -1,28 +1,38 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
-import "./styles/global.css";
-
+import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
-ReactDOM.createRoot(
-  document.getElementById("root")
-).render(
-  <React.StrictMode>
-    <App />
+import App from "./App";
+import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import "./styles/global.css";
 
-    <Toaster
-      position="top-right"
-      toastOptions={{
-        duration: 2500,
-        style: {
-          background: "#0f172a",
-          color: "#fff",
-          borderRadius: "12px",
-          padding: "14px",
-          fontWeight: "600",
-        },
-      }}
-    />
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <AuthProvider>
+      <ThemeProvider>
+        <BrowserRouter>
+          <App />
+
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 2800,
+              style: {
+                background: "var(--surface)",
+                color: "var(--text)",
+                border: "1px solid var(--border)",
+                borderRadius: "14px",
+                padding: "12px 14px",
+                fontWeight: 600,
+                fontSize: "14px",
+                boxShadow: "var(--shadow-lg)",
+              },
+            }}
+          />
+        </BrowserRouter>
+      </ThemeProvider>
+    </AuthProvider>
   </React.StrictMode>
 );

@@ -1,28 +1,26 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
+import Icon from "./Icon";
 import { NAV } from "../constants/navigation";
 
-export default function BottomBar({ page, setPage }) {
+export default function BottomBar() {
   return (
-    <div className="bottom-bar">
+    <nav className="bottom-bar" aria-label="Mobile navigation">
       {NAV.map((item) => (
-        <button
+        <NavLink
           key={item.id}
-          onClick={() => setPage(item.id)}
-          style={{
-            border: "none",
-            background: "none",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            color: page === item.id ? "#2563eb" : "#94a3b8",
-            fontSize: "12px",
-            cursor: "pointer",
-          }}
+          to={item.path}
+          end={item.path === "/"}
+          className={({ isActive }) =>
+            `bottom-nav-item ${isActive ? "active" : ""}`.trim()
+          }
         >
-          <span style={{ fontSize: "18px" }}>{item.icon}</span>
-          {item.label}
-        </button>
+          <span className="bottom-nav-icon">
+            <Icon name={item.icon} size={20} />
+          </span>
+          <span>{item.label}</span>
+        </NavLink>
       ))}
-    </div>
+    </nav>
   );
 }

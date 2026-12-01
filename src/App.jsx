@@ -1,100 +1,105 @@
-import React, { useState } from "react";
+import React, { useCallback } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 
-import Sidebar from "./components/Sidebar";
-import BottomBar from "./components/BottomBar";
+import AppLayout from "./components/AppLayout";
+import { ProtectedRoute, PublicOnlyRoute } from "./components/ProtectedRoute";
 
+import SignInPage from "./pages/auth/SignInPage";
+import SignUpPage from "./pages/auth/SignUpPage";
 import OverviewPage from "./pages/OverviewPage";
 import ReportsPage from "./pages/ReportsPage";
 import VolunteersPage from "./pages/VolunteersPage";
 import AIMatchPage from "./pages/AIMatchPage";
 
-import { REPORTS, ACTIVITIES, VOLUNTEERS } from "./data/mockData";
-import { PAGE_TITLES } from "./constants/navigation";
+import { ACTIVITIES, REPORTS, VOLUNTEERS } from "./data/mockData";
+import { STORAGE_KEYS, usePersistentState } from "./lib/storage";
 
 export default function App() {
-  const [page, setPage] = useState("overview");
-  const [dark, setDark] =
-  useState(false);
+  const [reports, setReports] = usePersistentState(
+    STORAGE_KEYS.reports,
+    REPORTS
+  );
+  const [volunteers, setVolunteers] = usePersistentState(
+    STORAGE_KEYS.volunteers,
+    VOLUNTEERS
+  );
+  const [activities, setActivities] = usePersistentState(
+    STORAGE_KEYS.activities,
+    ACTIVITIES
+  );
 
-const [reports, setReports] =
-  useState(REPORTS);
-const activities = ACTIVITIES;
-const [volunteers, setVolunteers] = useState(VOLUNTEERS);
-
-  const renderPage = () => {
-    switch (page) {
-      case "reports":
-        return (
-                  <ReportsPage
-                    reports={reports}
-                    setReports={setReports}
-                  />
-                );
-
-      case "volunteers":
-                return (
-                          <VolunteersPage
-                            volunteers={volunteers}
-                            setVolunteers={setVolunteers}
-                          />
-                        );
-
-      case "ai-match":
-                return (
-                  <AIMatchPage
-                    reports={reports}
-                    volunteers={volunteers}
-                    setVolunteers={setVolunteers}
-                  />
-                );
-
-      default:
-        return (
-          <OverviewPage
-            reports={reports}
-            activities={activities}
-          />
-        );
-    }
-  };
+  const logActivity = useCallback(
+    (text, color = "#0f9f6e") => {
+      setActivities((previous) => [
+        {
+          id: `activity-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          text,
+          time: "just now",
+          color,
+        },
+        ...previous,
+      ].slice(0, 14));
+    },
+    [setActivities]
+  );
 
   return (
-  <div
-    className={
-      dark
-        ? "dark-theme"
-        : ""
-    }
-    style={{
-      display: "flex",
-      minHeight: "100vh",
-    }}
-  >
-    
-      <Sidebar page={page} setPage={setPage} />
+    <Routes>
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<SignInPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+      </Route>
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        {/* Header */}
-        <div
-          style={{
-            background: "#fff",
-            padding: "18px 24px",
-            borderBottom: "1px solid #e2e8f0",
-            position: "sticky",
-            top: 0,
-            zIndex: 10,
-          }}
-        >
-          <h2>{PAGE_TITLES[page]}</h2>
-        </div>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route
+            index
+            element={
+              <OverviewPage
+                reports={reports}
+                volunteers={volunteers}
+                activities={activities}
+              />
+            }
+          />
+          <Route
+            path="reports"
+            element={
+              <ReportsPage
+                reports={reports}
+                setReports={setReports}
+                onLog={logActivity}
+              />
+            }
+          />
+          <Route
+            path="volunteers"
+            element={
+              <VolunteersPage
+                volunteers={volunteers}
+                setVolunteers={setVolunteers}
+                reports={reports}
+                setReports={setReports}
+                onLog={logActivity}
+              />
+            }
+          />
+          <Route
+            path="ai-match"
+            element={
+              <AIMatchPage
+                reports={reports}
+                volunteers={volunteers}
+                setVolunteers={setVolunteers}
+                setReports={setReports}
+                onLog={logActivity}
+              />
+            }
+          />
+        </Route>
+      </Route>
 
-        {/* Content */}
-        <div style={{ padding: "24px", flex: 1 }}>
-          {renderPage()}
-        </div>
-      </div>
-
-      <BottomBar page={page} setPage={setPage} />
-    </div>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

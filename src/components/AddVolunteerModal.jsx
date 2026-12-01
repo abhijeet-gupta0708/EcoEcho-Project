@@ -1,170 +1,135 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
+import Modal from "./Modal";
 
-export default function AddVolunteerModal({
-  onClose,
-  onAdd,
-}) {
+export default function AddVolunteerModal({ onClose, onAdd }) {
+  const formId = useId();
   const [form, setForm] = useState({
     name: "",
     location: "",
     skills: "",
     status: "available",
   });
+  const [errors, setErrors] = useState({});
 
-  const submit = () => {
-    if (
-      !form.name.trim() ||
-      !form.location.trim()
-    )
+  const update = (key, value) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+  };
+
+  const submit = (event) => {
+    event.preventDefault();
+
+    const nextErrors = {};
+
+    if (form.name.trim().length < 2) {
+      nextErrors.name = "Enter the volunteer's full name.";
+    }
+
+    if (form.location.trim().length < 2) {
+      nextErrors.location = "Add a base area so matches stay relevant.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
+    }
+
+    const skills = form.skills
+      .split(",")
+      .map((skill) => skill.trim())
+      .filter(Boolean);
 
     onAdd({
-      id: Date.now(),
-      name: form.name,
-      location: form.location,
-      skills: form.skills
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      name: form.name.trim(),
+      location: form.location.trim(),
+      skills: skills.length > 0 ? skills : ["General Support"],
       status: form.status,
       tasks: 0,
       currentTask: "",
+      joined: new Date().toLocaleDateString(undefined, {
+        month: "short",
+        year: "numeric",
+      }),
     });
 
     onClose();
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal">
-        {/* Header */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent:
-              "space-between",
-            alignItems: "center",
-            marginBottom: "20px",
-          }}
-        >
-          <h2
-            style={{
-              fontSize:
-                "16px",
-              fontWeight:
-                "700",
-            }}
-          >
-            👥 Add Volunteer
-          </h2>
+    <Modal
+      title="Add a volunteer"
+      description="Build the response network by adding a new team member."
+      onClose={onClose}
+    >
+      <form className="form-stack" onSubmit={submit} noValidate>
+        <div className="field">
+          <label className="field-label" htmlFor={`${formId}-name`}>
+            Full name
+          </label>
+          <input
+            id={`${formId}-name`}
+            className={`input ${errors.name ? "is-invalid" : ""}`.trim()}
+            placeholder="e.g. Meera Iyer"
+            value={form.name}
+            onChange={(event) => update("name", event.target.value)}
+            autoFocus
+          />
+          {errors.name && <p className="field-error">{errors.name}</p>}
+        </div>
 
-          <button
-            className="btn btn-sm"
-            onClick={onClose}
+        <div className="field">
+          <label className="field-label" htmlFor={`${formId}-location`}>
+            Base location
+          </label>
+          <input
+            id={`${formId}-location`}
+            className={`input ${errors.location ? "is-invalid" : ""}`.trim()}
+            placeholder="e.g. Dwarka, New Delhi"
+            value={form.location}
+            onChange={(event) => update("location", event.target.value)}
+          />
+          {errors.location && <p className="field-error">{errors.location}</p>}
+        </div>
+
+        <div className="field">
+          <label className="field-label" htmlFor={`${formId}-skills`}>
+            Skills
+          </label>
+          <input
+            id={`${formId}-skills`}
+            className="input"
+            placeholder="First Aid, Rescue, Logistics"
+            value={form.skills}
+            onChange={(event) => update("skills", event.target.value)}
+          />
+          <p className="field-hint">Separate each skill with a comma.</p>
+        </div>
+
+        <div className="field">
+          <label className="field-label" htmlFor={`${formId}-status`}>
+            Availability
+          </label>
+          <select
+            id={`${formId}-status`}
+            className="input select"
+            value={form.status}
+            onChange={(event) => update("status", event.target.value)}
           >
-            ✕
+            <option value="available">Available</option>
+            <option value="on-task">On task</option>
+            <option value="offline">Offline</option>
+          </select>
+        </div>
+
+        <div className="modal-actions">
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary">
+            Add volunteer
           </button>
         </div>
-
-        {/* Inputs */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection:
-              "column",
-            gap: "12px",
-          }}
-        >
-          <input
-            className="input"
-            placeholder="Volunteer name..."
-            value={form.name}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                name: e.target.value,
-              })
-            }
-          />
-
-          <input
-            className="input"
-            placeholder="Location..."
-            value={form.location}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                location:
-                  e.target.value,
-              })
-            }
-          />
-
-          <input
-            className="input"
-            placeholder="Skills (First Aid, Rescue)"
-            value={form.skills}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                skills:
-                  e.target.value,
-              })
-            }
-          />
-
-          <select
-            className="input"
-            value={form.status}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                status:
-                  e.target.value,
-              })
-            }
-          >
-            <option value="available">
-              Available
-            </option>
-            <option value="offline">
-              Offline
-            </option>
-            <option value="on-task">
-              On Task
-            </option>
-          </select>
-
-          {/* Buttons */}
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              marginTop: "4px",
-            }}
-          >
-            <button
-              className="btn"
-              style={{
-                flex: 1,
-              }}
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-
-            <button
-              className="btn btn-primary"
-              style={{
-                flex: 1,
-              }}
-              onClick={submit}
-            >
-              Add Volunteer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }
